@@ -1,53 +1,53 @@
-// controllers/transaction.controller.js
+const { validationResult } = require("express-validator");
+const { createTransaction, getTransactions, getMonthlyStats } = require("../services/transaction");
+const ApiError = require("../Utils/apiError");
 
-// kan-importiw service (had service kaykhdem bih zamilk)
-const transactionService = require("../services/transaction.service");
-
-
-// CREATE transaction
-exports.createTransaction = async (req, res, next) => {
+// POST /transactions
+const addTransaction = async (req, res, next) => {
   try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ errors: errors.array() });
+    }
 
-    // kan3yto l service bach tcreate transaction
-    const result = await transactionService.createTransaction(req.body);
-
-    // kanrj3o response 201 (created)
-    res.status(201).json(result);
-
-  } catch (error) {
-
-    // ila wa93 error kanmchiw l errorHandler
-    next(error);
-  }
-};
-
-
-// GET transactions
-exports.getTransactions = async (req, res, next) => {
-  try {
-
-    // kan3yto l service w kan3tiwh filters (req.query)
-    const result = await transactionService.getTransactions(req.query);
-
-    // kanrj3o data
-    res.json(result);
+    const transaction = await createTransaction(req.body);
+    res.status(201).json(transaction);
 
   } catch (error) {
     next(error);
   }
 };
 
-
-// GET monthly stats
-exports.getMonthlyStats = async (req, res, next) => {
+// GET /transactions
+const getAllTransactions = async (req, res, next) => {
   try {
+    const { type, category, startDate, endDate, page, limit } = req.query;
 
-    // kan3yto l service bach y7seb stats dyal daz month
-    const result = await transactionService.getMonthlyStats(req.query);
+    const filters = { type, category, startDate, endDate };
+    const transactions = await getTransactions(filters, Number(page), Number(limit));
 
-    res.json(result);
+    res.status(200).json(transactions);
 
   } catch (error) {
     next(error);
   }
 };
+
+// GET /transactions/stats
+const getStats = async (req, res, next) => {
+  try {
+    const { month, year } = req.query;
+
+    if (!month || !year) {
+      return res.status(400).json({ error: "month and year are required" });
+    }
+
+    const stats = await getMonthlyStats(Number(month), Number(year));
+    res.status(200).json(stats);
+
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = { addTransaction, getAllTransactions, getStats };

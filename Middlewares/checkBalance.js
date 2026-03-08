@@ -6,25 +6,22 @@ const checkBalance = async (req, res, next) => {
       return next();
     }
 
-    const income = await Transaction.aggregate([
+    const incomeAgg = await Transaction.aggregate([
       { $match: { type: "income" } },
       { $group: { _id: null, total: { $sum: "$amount" } } },
     ]);
 
-    const expense = await Transaction.aggregate([
+    const expenseAgg = await Transaction.aggregate([
       { $match: { type: "expense" } },
       { $group: { _id: null, total: { $sum: "$amount" } } },
     ]);
 
-    const totalIncome = income[0] ? income[0].total : 0;
-    const totalExpense = expense[0] ? expense[0].total : 0;
-
+    const totalIncome = incomeAgg[0] ? incomeAgg[0].total : 0;
+    const totalExpense = expenseAgg[0] ? expenseAgg[0].total : 0;
     const balance = totalIncome - totalExpense;
 
     if (req.body.amount > balance) {
-      return res.status(400).json({
-        message: "solde insuffisant",
-      });
+      return res.status(400).json({ error: "Solde insuffisant" });
     }
 
     next();

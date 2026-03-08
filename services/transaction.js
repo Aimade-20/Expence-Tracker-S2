@@ -1,6 +1,5 @@
 const transaction = require("../Models/transactionModel");
-const transaction = require("../Models/transactionModel");
-const transaction = require("../Models/transactionModel");
+
 // majmou3 dyal incom f varyabl incomeAgg
 const calculBlance = async () => {
   const incomeAgg = await transaction.aggregate([
@@ -20,13 +19,13 @@ const calculBlance = async () => {
 
   return totalIncome - totalExpense;
 };
-const creatTransaction = async (data) => {
+const createTransaction = async (data) => {
   const balance = await calculBlance();
   if (data.type === "expense" && balance < data.amount) {
-    throw new error("insufficient balace");
+    throw new Error("insufficient balace");
   }
-  const transaction = await transaction.create(data);
-  return transaction;
+  const newTransaction  = await transaction.create(data);
+  return newTransaction ;
 };
 const getTransactions = async (filters, page = 1, limit = 10) => {
   const query = {};
@@ -77,10 +76,10 @@ const getMonthlyStats = async (month, year) => {
     categoryTotal,
     categoryPercentage,
   };
-  module.exports = {
-    calculBlance,
-    creatTransaction,
-    getTransactions,
-    getMonthlyStats,
-  };
+};
+module.exports = {
+  calculBlance,
+  createTransaction,
+  getTransactions,
+  getMonthlyStats,
 };
